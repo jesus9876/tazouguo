@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070605">
+<title>她走过 · 长征中的女战士｜三部合集</title>
+<style>
+:root{
+  --ink:#070605;
+  --paper:#ece5d8;
+  --body:#ded4c4;
+  --gold:#c9a25f;
+  --red:#a63a2e;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--serif);color:var(--paper);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+/* ---------- 舞台 ---------- */
+#stage{position:fixed;inset:0}
+.part-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#070605;
+  opacity:0;transition:opacity .7s var(--ease);display:block}
+.part-frame.on{opacity:1}
+
+/* ---------- 章节导航（左缘，极简三道刻痕；靠近才显出三章名） ---------- */
+#chap{position:fixed;left:8px;top:50%;transform:translateY(-50%);
+  z-index:80;display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  padding:8px 14px 8px 0;opacity:.5;transition:opacity .55s var(--ease);
+  -webkit-tap-highlight-color:transparent}
+#chap:hover,#chap.touch{opacity:.92}
+#chap .seg{position:relative;z-index:2;width:20px;height:20px;display:grid;place-items:center}
+/* 章节名：平时隐去，鼠标移到导航上（或手机上在这里点一下）才浮出来 */
+#chap .seg .lb{position:absolute;left:23px;top:50%;transform:translate(-7px,-50%);
+  white-space:nowrap;pointer-events:none;
+  font-family:var(--sans);font-size:10.5px;line-height:1;letter-spacing:.16em;text-indent:.16em;
+  color:rgba(236,229,216,.7);padding:5px 10px 5px 8px;border-radius:3px;
+  background:rgba(7,6,5,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  opacity:0;transition:opacity .34s var(--ease),transform .34s var(--ease),color .34s var(--ease)}
+#chap.touch .seg .lb,#chap:focus-within .seg .lb{opacity:1;transform:translate(0,-50%)}
+/* 只在真有鼠标的设备上用悬停显示；触屏不会留一块"粘住"的标签 */
+@media (hover:hover) and (pointer:fine){
+  #chap:hover .seg .lb{opacity:1;transform:translate(0,-50%)}
+}
+#chap .seg.on .lb{color:var(--gold)}
+#chap .seg i{display:block;width:7px;height:1.5px;border-radius:2px;background:rgba(236,229,216,.22);
+  transition:background .5s var(--ease),width .5s var(--ease),height .5s var(--ease),box-shadow .5s var(--ease)}
+#chap .seg.past i{width:9px;background:rgba(201,162,95,.45)}
+#chap .seg.on i{width:15px;height:2px;background:linear-gradient(90deg,rgba(201,162,95,.95),rgba(201,162,95,.3));
+  box-shadow:0 0 8px rgba(201,162,95,.45)}
+#chap .sep{width:1px;height:14px;background:rgba(236,229,216,.13);margin:7px 0 9px 9.5px}
+#chap #mus{width:22px;height:22px;display:grid;place-items:center;opacity:.55;margin-left:-1px;
+  transition:opacity .4s,color .4s}
+#chap #mus svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#chap #mus.on{opacity:.9;color:var(--gold)}
+#chap #mus.off{opacity:.24}
+#chap #mus.need{animation:need 2.4s ease-in-out infinite;color:var(--gold)}
+@keyframes need{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ---------- 转场黑场 ---------- */
+#veil{position:fixed;inset:0;z-index:105;background:#070605;display:grid;place-items:center;
+  opacity:1;transition:opacity .42s var(--ease)}
+#veil.off{opacity:0;pointer-events:none}
+#veil .ld{font-family:var(--sans);font-size:9.5px;letter-spacing:.34em;text-indent:.34em;color:#5f574a;
+  opacity:0;transition:opacity .6s}
+#veil.slow .ld{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+
+<nav id="chap" aria-label="章节导航">
+  <button class="seg" data-i="0" aria-label="第一章 她走过"><i></i><span class="lb" aria-hidden="true">壹 · 她走过</span></button>
+  <button class="seg" data-i="1" aria-label="第二章 她接力"><i></i><span class="lb" aria-hidden="true">贰 · 她接力</span></button>
+  <button class="seg" data-i="2" aria-label="第三章 她仍在"><i></i><span class="lb" aria-hidden="true">叁 · 她仍在</span></button>
+  <span class="sep"></span>
+  <button id="mus" aria-label="配乐开关" title="配乐 开 / 关">
+    <svg viewBox="0 0 24 24"><path d="M9 17.5V5.2l9.5-1.9v12.2"/><ellipse cx="6.4" cy="17.6" rx="2.6" ry="2.3"/><ellipse cx="15.9" cy="15.7" rx="2.6" ry="2.3"/></svg>
+  </button>
+</nav>
+
+<div id="veil"><div class="ld">载 入 中 …</div></div>
+
+<script>
+/* =========================================================
+   她走过 · 三部合集（总入口）
+   三个部分各自独立成页、互不干扰；顺序播放，结尾向下滑动即接下一部分
+   ========================================================= */
+const PARTS = [
+  {dir:'第一部分她走过', n:'壹', label:'她走过'},
+  {dir:'第二部分她走过', n:'贰', label:'她接力'},
+  {dir:'第三部分她仍在', n:'叁', label:'她仍在'}
+];
+
+const stage = document.getElementById('stage');
+const chap  = document.getElementById('chap');
+const veil  = document.getElementById('veil');
+const wait  = ms=>new Promise(r=>setTimeout(r,ms));
+
+let cur = -1;
+let frame = null;
+let locked = false;
+
+/* ---------------- 章节导航 ---------------- */
+const segs = [...chap.querySelectorAll('.seg')];
+let touchT = null;
+/* 鼠标移入靠 :hover 显示章节名；触屏上没有 hover，就在这片区域轻触一下先亮出来 */
+chap.addEventListener('pointerdown', ()=>{
+  chap.classList.add('touch');
+  clearTimeout(touchT);
+  touchT = setTimeout(()=>chap.classList.remove('touch'), 3200);
+}, {passive:true});
+segs.forEach(b=>{
+  b.addEventListener('click', ()=>{
+    chap.classList.add('touch');
+    clearTimeout(touchT);
+    touchT = setTimeout(()=>chap.classList.remove('touch'), 3200);
+    go(+b.dataset.i);
+  });
+});
+function paintChap(){
+  segs.forEach((b,k)=>{
+    b.classList.toggle('on', k === cur);
+    b.classList.toggle('past', k < cur);
+  });
+}
+
+/* =========================================================
+   背景音乐
+   —— 声音在各部分自己的页面里播（这样 iOS 上第一次点按也能起声，
+      不会因为跨页面传话被浏览器拦掉）；总入口只管两件事：
+      ① 换章时把"已播到第几秒"传过去，音乐不重头；
+      ② 左侧音符键，统一切换配乐的开关。
+   ========================================================= */
+const musBtn = document.getElementById('mus');
+let muted = false;   // 配乐被关掉
+let bgT   = 0;       // 已播到第几秒（换章接力用）
+
+function paintMus(){
+  musBtn.classList.toggle('on', !muted);
+  musBtn.classList.toggle('off', muted);
+}
+
+musBtn.addEventListener('click', e=>{
+  e.stopPropagation();
+  muted = !muted;
+  paintMus();
+  if(frame){
+    try{ frame.contentWindow.postMessage({t:'bgm', on:!muted},'*'); }catch(err){}
+  }
+});
+
+/* ---------------- 装载 ---------------- */
+function mount(i){
+  if(frame){ frame.remove(); frame = null; }
+  const f = document.createElement('iframe');
+  f.className = 'part-frame';
+  f.setAttribute('allow','autoplay; fullscreen');
+  f.setAttribute('title', PARTS[i].label);
+  const qs = [];
+  if(bgT > .6) qs.push('t=' + bgT.toFixed(1));
+  if(muted)    qs.push('m=1');
+  f.src = encodeURI(PARTS[i].dir + '/index.html') + (qs.length ? '?' + qs.join('&') : '');
+  const loaded = new Promise(res=>{
+    let done = false;
+    const fin = ()=>{ if(done) return; done = true; res(); };
+    f.addEventListener('load', fin);
+    setTimeout(fin, 30000);
+  });
+  stage.appendChild(f);
+  frame = f;
+  return {frame:f, loaded};
+}
+
+/* ---------------- 切换：黑场贯穿，无中转页 ---------------- */
+async function go(i){
+  if(locked || i === cur || i < 0 || i > 2) return;
+  locked = true;
+
+  const wasOpen = cur >= 0;
+  veil.classList.remove('off');
+  if(wasOpen) await wait(420);
+
+  cur = i;
+  paintChap();
+
+  const t0 = Date.now();
+  const {frame:f, loaded} = mount(i);
+  const slowT = setTimeout(()=>veil.classList.add('slow'), 1200);
+  await loaded;
+  clearTimeout(slowT);
+  veil.classList.remove('slow');
+
+  const rest = Math.max(0, (wasOpen ? 460 : 320) - (Date.now() - t0));
+  if(rest) await wait(rest);
+
+  veil.classList.add('off');
+  await wait(60);
+  f.classList.add('on');
+
+  locked = false;
+  paintMus();
+}
+
+/* ---------------- 接收各部分的信号 ---------------- */
+window.addEventListener('message', e=>{
+  const d = e.data;
+  if(!d || typeof d !== 'object') return;
+
+  if(d.t === 'next'){ go(cur + 1); }                 // 壹 / 贰 结尾向下滑动
+  else if(d.t === 'restart'){ bgT = 0; go(0); }      // 叁 结尾「再看一次」回到开头
+  else if(d.t === 'bgmt'){                           // 配乐播到第几秒：换章接力
+    bgT = +d.v || 0;
+  }
+  else if(d.t === 'bgmstate'){                       // 各部分里配乐的实际开 / 关
+    muted = !d.on;
+    paintMus();
+  }
+});
+
+/* ---------------- 键盘（总入口） ---------------- */
+window.addEventListener('keydown', e=>{
+  if(e.altKey && /^[123]$/.test(e.key)) go(+e.key - 1);
+});
+
+/* ---------------- 启动：直接从第一部分的档案馆（发现旧木箱）开始 ---------------- */
+paintChap();
+paintMus();
+go(0);
+</script>
+</body>
+</html>
